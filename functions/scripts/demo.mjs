@@ -23,16 +23,16 @@ try {
 }
 
 const owner = getFirestore().collection('users').doc(uid);
-const account = owner.collection('accounts').doc('principal');
+const account = owner.collection('accounts').doc('principal-usd');
 await getFirestore().runTransaction(async (transaction) => {
   const snapshot = await transaction.get(account);
   if (!snapshot.exists) {
     transaction.create(account, {
       name: 'Cuenta Principal',
       type: 'bank',
-      currency: 'COP',
-      initial_balance_minor: 150000000,
-      current_balance_minor: 150000000,
+      currency: 'USD',
+      initial_balance_minor: 150000,
+      current_balance_minor: 150000,
     });
   }
 });
@@ -43,8 +43,8 @@ if (process.argv.includes('--verify')) {
   assert.ok(secret, 'Falta CAPTURE_API_KEY en functions/.secret.local');
   const id = randomUUID();
   const payload = {
-    type: 'expense', amount: '14500', currency: 'COP', category: 'Alimentación',
-    account: 'principal', note: 'Compra de prueba', occurred_at: new Date().toISOString(),
+    type: 'expense', amount: '14.50', currency: 'USD', category: 'Alimentación',
+    account: account.id, note: 'Compra de prueba', occurred_at: new Date().toISOString(),
     source: 'ios_shortcut', idempotency_key: id,
   };
   const send = (body, apiKey = secret) => fetch('http://127.0.0.1:5000/api/transactions', {
@@ -58,12 +58,12 @@ if (process.argv.includes('--verify')) {
   const results = await Promise.all(responses.map((response) => response.json()));
   assert.ok(results.every((result) => result.id === id));
   assert.deepEqual(results.map(({ replayed }) => replayed).sort(), [false, true]);
-  assert.equal((await send({ ...payload, amount: 15000 })).status, 409);
+  assert.equal((await send({ ...payload, amount: 15 })).status, 409);
   assert.equal((await send(payload, 'incorrecto')).status, 401);
   assert.equal((await send({ ...payload, amount: '1.001' })).status, 400);
   assert.equal((await send({ ...payload, account: 'desconocida', idempotency_key: randomUUID() })).status, 422);
-  assert.equal((await account.get()).get('current_balance_minor'), before - 1450000);
-  assert.equal((await owner.collection('transactions').doc(id).get()).get('amount_minor'), 1450000);
+  assert.equal((await account.get()).get('current_balance_minor'), before - 1450);
+  assert.equal((await owner.collection('transactions').doc(id).get()).get('amount_minor'), 1450);
   console.log('Verificados captura, reintento concurrente, conflicto, autenticación, validación y saldo.');
 }
 console.log('Usuario local: ' + email);

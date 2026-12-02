@@ -26,7 +26,7 @@ button:hover { background: var(--surface); }
 .brand { font-size: 1.5rem; font-weight: 700; letter-spacing: -.05em; }
 .month-control { display: flex; border: 1px solid var(--ink); }
 .month-control > * { border: 0; }
-.month-control input { width: 10.5rem; }
+.month-control input { width: 14rem; }
 .status { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); white-space: nowrap; }
 .status i { width: .42rem; height: .42rem; border-radius: 50%; background: currentColor; }
 .status .live { color: var(--ink); animation: blink 2.2s ease-in-out infinite; }
@@ -34,7 +34,6 @@ button:hover { background: var(--surface); }
 @media (prefers-reduced-motion: reduce) { .status .live { animation: none; } }
 .overview { padding: 2.25rem 0 1rem; }
 .overview h1 { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 650; letter-spacing: -.045em; }
-.overview label { display: flex; align-items: center; gap: .6rem; }
 .eyebrow, label, th, .tag { font-size: .6875rem; text-transform: uppercase; letter-spacing: .1em; }
 label input, label select { font-size: .875rem; text-transform: none; letter-spacing: normal; }
 .muted { color: var(--muted); }
@@ -88,6 +87,8 @@ dialog h2 { font-size: 1.25rem; font-weight: 650; }
   .metrics, .split, .rhythm { grid-template-columns: minmax(0,1fr); }
   .metrics, .split { gap: 0; }
   .metrics > div + div { border-top: 1px solid var(--line); }
+  .month-control { width: 100%; }
+  .month-control input { flex: 1; width: 0; min-width: 0; padding-inline: .5rem; font-size: .875rem; }
   .top-actions { margin-inline-start: 0; }
 }
 .filters input, .filters select { min-width: 0; width: 100%; }

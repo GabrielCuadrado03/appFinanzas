@@ -16,6 +16,7 @@ import { auth } from '../services/firebase';
 
 const Trends = lazy(() => import('../features/trends/Trends'));
 const currentMonth = localDate().slice(0, 7);
+const currency = 'USD';
 
 function changeDemo(data, change) {
   if (change.action === 'budget') {
@@ -47,10 +48,8 @@ export default function App() {
   const [month, setMonth] = useState(currentMonth);
   const [theme, setTheme] = useState(() => localStorage.getItem('pulso-theme') ??
     (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-  const [selection, setSelection] = useState('');
   const [account, setAccount] = useState('');
   const [dialog, setDialog] = useState('');
-  const currency = selection || (user ? 'COP' : 'USD');
   const first = shiftMonth(month, -5);
   const movements = useCollection(user?.uid, 'transactions', [first, month]);
   const balances = useCollection(user?.uid, 'accounts');
@@ -72,7 +71,7 @@ export default function App() {
     localStorage.setItem('pulso-theme', theme);
   }, [theme]);
   useEffect(() => auth ? onAuthStateChanged(auth, (session) => {
-    setUser(session); setReady(true); setSelection(''); setAccount('');
+    setUser(session); setReady(true); setAccount('');
   }) : undefined, []);
 
   async function save(change) {
@@ -84,9 +83,7 @@ export default function App() {
     <Topbar month={month} setMonth={setMonth} theme={theme} toggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
       status={status} configure={() => setDialog('settings')} session={auth && <button onClick={() =>
         user ? signOut(auth) : setDialog('login')}>{user ? 'Cerrar sesión' : 'Iniciar sesión'}</button>} />
-    <div className="overview row"><h1>Resumen mensual</h1>
-      <label>Moneda<select value={currency} onChange={(event) => { setSelection(event.target.value); setAccount(''); }}>
-        <option>USD</option><option>COP</option></select></label></div>
+    <div className="overview"><h1>Resumen mensual</h1></div>
     {ready && (!user || !statuses.includes('loading')) ? <>
       <Summary month={month} currency={currency} values={historyData.at(-1)} previous={historyData.at(-2)}
         budget={budgets.reduce((sum, item) => sum + item.monthly_limit_minor, 0)} />
