@@ -1,0 +1,10 @@
+{
+  "functions": {"source":"functions","runtime":"nodejs22"},
+  "firestore": {"rules":"firestore.rules"},
+  "hosting": {"public":"dist","rewrites":[
+    {"source":"/api/dashboard","function":{"functionId":"dashboard","region":"us-central1"}},
+    {"source":"/api/transactions","function":{"functionId":"transactions","region":"us-central1"}},
+    {"source":"**","destination":"/index.html"}
+  ]},
+  "emulators":{"auth":{"port":9099},"functions":{"port":5001},"firestore":{"port":8080},"hosting":{"port":5000},"ui":{"enabled":true,"port":4000}}
+}
